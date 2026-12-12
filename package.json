@@ -28,7 +28,7 @@
   },
   "homepage": "https://github.com/maxidragon/wcif-helpers#readme",
   "devDependencies": {
-    "@babel/core": "^7.24.6",
+    "@babel/core": "^8.1.4",
     "@babel/preset-env": "^7.24.6",
     "@babel/preset-react": "^7.24.6",
     "@babel/preset-typescript": "^7.24.6",
