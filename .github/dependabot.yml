@@ -1,0 +1,72 @@
+# Dependency updates, following maxidragon/monorepo docs/practices/dependencies.md.
+#
+# Monthly and grouped, so a month of updates is one dev PR and one production
+# PR plus majors. Each new version waits out a cooldown first: hijacked
+# releases are usually caught and pulled within days, and this package ships
+# to everyone who installs it.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: '/'
+    schedule:
+      interval: monthly
+      day: monday # ignored for monthly; kept for readability
+      time: '06:00'
+      timezone: Europe/Warsaw
+    open-pull-requests-limit: 10
+    # chore(deps) on purpose: release.yml runs semantic-release on main, and a
+    # chore commit is not a release. A merged bump reaches npm with the next
+    # feat or fix release, never on its own.
+    commit-message:
+      prefix: chore
+      prefix-development: chore
+      include: scope
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      # The build and test rig: rollup, babel, jest, typescript,
+      # semantic-release. Majors stay individual PRs.
+      dev-tooling:
+        dependency-type: development
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+      # The package has no runtime dependencies today; this is here so the
+      # first one added is grouped like everywhere else.
+      production-minor-patch:
+        dependency-type: production
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+      # Security fixes arrive at once, regardless of schedule and cooldown;
+      # grouped, so a burst of advisories is one PR, not five CI runs.
+      security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+
+  # Actions are pinned to major tags (actions/checkout@v4), so this mostly
+  # catches a major and the occasional retagged action.
+  - package-ecosystem: github-actions
+    directory: '/'
+    schedule:
+      interval: monthly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Warsaw
+    commit-message:
+      prefix: chore
+      include: scope
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
+    groups:
+      github-actions:
+        patterns:
+          - '*'
